@@ -508,7 +508,8 @@ def collect_product(repo, copies, wanted, key, sealed_files):
             publish_version(full_name, name, title, version, copies, wanted)
         elif SEALED:
             seal_version(full_name, version, key, sealed_files)
-    author, author_url = collect_author(full_name, readme)
+    # show_authors: false — авторы не попадают ни на страницу, ни в каталог.
+    author, author_url = collect_author(full_name, readme) if CONFIG.get("show_authors", True) else (None, None)
     instructions = None
     if readme and CONFIG.get("publish_readme"):
         instructions = readme_instructions(readme, repo["html_url"], branch)

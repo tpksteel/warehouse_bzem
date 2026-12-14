@@ -86,7 +86,6 @@
     return `<div class="card-meta">
       ${p.tekla.length ? `<span class="chip chip-tekla">Tekla ${esc(p.tekla.length > 2 ? `${p.tekla[0]}–${p.tekla.at(-1)}` : p.tekla.join(', '))}</span>` : ''}
       <span class="chip" title="Последняя версия">${esc(latest.version)}</span>
-      ${p.author ? `<span class="chip">${esc(p.author)}</span>` : ''}
     </div>`;
   }
 

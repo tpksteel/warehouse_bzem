@@ -2,12 +2,7 @@
   "org": "tpksteel",
   "catalog_repo": "warehouse_bzem",
   "include": [],
-  "people": {
-    "WisnakeX": "Волков Андрей",
-    "learnpartner": "Куликов Павел",
-    "SomebodyDaDaDa-tpk": "Куликов Даниил",
-    "artem-musienko": "Мусиенко Артём"
-  },
+  "show_authors": false,
   "access": "password",
   "publish_readme": true,
   "readme_skip_sections": [

@@ -50,12 +50,8 @@
 
   function infoPanel(p) {
     const latest = p.versions[0];
-    const author = p.authorUrl
-      ? `<a href="${esc(p.authorUrl)}" target="_blank" rel="noopener">${esc(p.author)}</a>`
-      : esc(p.author || '—');
     return `
       <table class="info-table">
-        <tr><th>Автор</th><td>${author}</td></tr>
         ${p.tekla.length ? `<tr><th>Версия Tekla</th><td>${esc(p.tekla.join(', '))}</td></tr>` : ''}
         <tr><th>Последняя версия</th><td>${esc(latest.version)} от ${formatDate(latest.date)}</td></tr>
         <tr><th>Всего версий</th><td>${p.versions.length}</td></tr>
