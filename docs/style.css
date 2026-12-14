@@ -22,7 +22,9 @@ header {
   z-index: 100;
 }
 .header-logo { height: 48px; width: auto; flex-shrink: 0; display: block; }
-.header-tag { font-size: 20px; font-weight: 700; letter-spacing: 1px; color: white; text-decoration: none; }
+/* Логотип заказчика: на белой плашке, как логотип TPK */
+.header-client { height: 48px; padding: 4px 10px; background: white; display: flex; align-items: center; flex-shrink: 0; }
+.header-client img { height: 100%; width: auto; display: block; }
 .search-wrap { flex: 1; max-width: 400px; margin-left: auto; }
 #search {
   width: 100%; padding: 8px 16px; border: none; border-radius: 20px;
