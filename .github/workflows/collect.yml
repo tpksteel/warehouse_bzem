@@ -1,0 +1,66 @@
+# Обновление каталога программ.
+# По расписанию читает релизы всех репозиториев организации и, если что-то изменилось,
+# записывает каталог в папку docs. Страница (GitHub Pages, папка docs) обновляется сама.
+#
+# Сборщику нужен доступ на чтение репозиториев организации. Его даёт GitHub App,
+# установленное на организацию: переменная APP_CLIENT_ID и секрет APP_PRIVATE_KEY.
+# Настройка описана в README.
+
+name: collect
+
+on:
+  schedule:
+    # GitHub выполняет лишь часть запусков по расписанию (в первые дни работал 1–4 раза в сутки
+    # вместо 48), поэтому расписание частое: чем больше попыток, тем меньше задержка.
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'catalog.config.json'
+      - '.github/workflows/collect.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Временный токен приложения: действует час и отзывается в конце сборки.
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Collect releases
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}   # читает закрытые репозитории
+          MIRROR_TOKEN: ${{ github.token }}          # пишет копии файлов в релизы этого репозитория
+          CATALOG_PASSWORD: ${{ secrets.CATALOG_PASSWORD }}   # пароль каталога, нужен при access: password
+        run: python3 scripts/collect.py
+
+      - name: Save catalog
+        run: |
+          git add docs
+          if git diff --staged --quiet; then
+            echo "Каталог не изменился."
+            exit 0
+          fi
+          git config user.name "TPK Collector"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # -q: без списка файлов. Журнал открытого репозитория виден всем.
+          git commit -q -m "Каталог: обновление $(date -u +%Y-%m-%d)"
+          git push

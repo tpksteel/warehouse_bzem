@@ -1,0 +1,18 @@
+{
+  "org": "tpksteel",
+  "catalog_repo": "warehouse_bzem",
+  "include": [],
+  "people": {
+    "WisnakeX": "Волков Андрей",
+    "learnpartner": "Куликов Павел",
+    "SomebodyDaDaDa-tpk": "Куликов Даниил",
+    "artem-musienko": "Мусиенко Артём"
+  },
+  "access": "password",
+  "publish_readme": true,
+  "readme_skip_sections": [
+    "Где взять готовую программу",
+    "Для тех, кто дорабатывает программу",
+    "Кто отвечает"
+  ]
+}
