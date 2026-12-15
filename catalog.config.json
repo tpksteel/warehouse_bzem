@@ -9,7 +9,6 @@
     "c3-to-box",
     "b28b29-splice",
     "b28b29-to-column",
-    "split-and-merge-beam",
     "convert-radial-to-polybeam"
   ],
   "show_authors": false,
