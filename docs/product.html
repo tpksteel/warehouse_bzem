@@ -58,11 +58,85 @@
         <tr><th>Всего версий</th><td>${p.versions.length}</td></tr>
         ${p.downloads ? `<tr><th>Скачиваний</th><td>${p.downloads}</td></tr>` : ''}
       </table>
-      <div class="info-actions">
-        <a class="action-btn" href="${esc(p.repo)}/issues/new" target="_blank" rel="noopener">💬 Сообщить о проблеме</a>
-        <a class="action-btn" href="${esc(p.repo)}" target="_blank" rel="noopener">Репозиторий на GitHub</a>
-      </div>
-      <div class="login-hint members-note">Эти две кнопки ведут в закрытый репозиторий программы. Они открываются только участникам организации ${esc(catalog.org)}, вошедшим в GitHub.</div>`;
+      ${catalog.slack ? `<div class="info-actions">
+        <button class="action-btn" type="button" id="report-btn">💬 Сообщить о проблеме</button>
+      </div>` : ''}`;
+  }
+
+  // Slack понимает <, > и & как разметку: экранируем текст пользователя.
+  function slackText(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Форма «Сообщить о проблеме»: сообщение уходит во входящий вебхук Slack (адрес лежит
+  // в зашифрованном каталоге). Ответ Slack браузеру не виден (режим no-cors), поэтому
+  // об успехе судим по тому, что запрос ушёл без сетевой ошибки.
+  function openReport(p) {
+    const version = (selected || p.versions[0]).version;
+    const screen = document.createElement('div');
+    screen.className = 'report-screen';
+    screen.innerHTML = `
+      <form class="report-box">
+        <div class="report-title">Сообщить о проблеме</div>
+        <div class="report-product">${esc(p.name)} · версия ${esc(version)}</div>
+        <label class="report-label"><span>Что случилось <span class="report-required">*</span></span>
+          <textarea class="lock-input report-text" rows="6" maxlength="3000" required
+            placeholder="Опишите, что делали и что пошло не так"></textarea>
+        </label>
+        <label class="report-label">Ваше имя
+          <input class="lock-input report-name" maxlength="100" autocomplete="name">
+        </label>
+        <label class="report-label">Как с вами связаться
+          <input class="lock-input report-contact" maxlength="200" placeholder="Почта или телефон" autocomplete="email">
+        </label>
+        <div class="lock-error report-status" role="alert"></div>
+        <div class="report-buttons">
+          <button class="action-btn report-cancel" type="button">Отмена</button>
+          <button class="lock-submit report-send" type="submit">Отправить</button>
+        </div>
+      </form>`;
+    document.body.appendChild(screen);
+    const form = screen.querySelector('form');
+    const status = screen.querySelector('.report-status');
+    const send = screen.querySelector('.report-send');
+    const close = () => screen.remove();
+    screen.querySelector('.report-cancel').addEventListener('click', close);
+    screen.addEventListener('click', e => { if (e.target === screen) close(); });
+    document.addEventListener('keydown', function onKey(e) {
+      if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); }
+    });
+    screen.querySelector('.report-text').focus();
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const text = form.querySelector('.report-text').value.trim();
+      const name = form.querySelector('.report-name').value.trim();
+      const contact = form.querySelector('.report-contact').value.trim();
+      if (!text) return;
+      const page = location.href.split('#')[0];
+      const lines = [
+        `:warning: *Сообщение о проблеме* — <${page}|${slackText(p.name)}>, версия ${slackText(version)}`,
+        text.split('\n').map(line => '>' + slackText(line)).join('\n'),
+        `*От:* ${slackText(name || 'не указано')}${contact ? ' · ' + slackText(contact) : ''}`,
+      ];
+      send.disabled = true;
+      status.textContent = 'Отправляю...';
+      try {
+        // Тело как форма (payload=...): так браузер не делает предварительный запрос, который Slack не пропускает.
+        await fetch(catalog.slack, {
+          method: 'POST', mode: 'no-cors',
+          body: new URLSearchParams({ payload: JSON.stringify({ text: lines.join('\n') }) }),
+        });
+        form.innerHTML = `
+          <div class="report-title">Спасибо!</div>
+          <div class="report-done">Сообщение отправлено разработчикам. Если вы оставили контакт, с вами свяжутся.</div>
+          <div class="report-buttons"><button class="lock-submit" type="button">Закрыть</button></div>`;
+        form.querySelector('button').addEventListener('click', close);
+      } catch {
+        send.disabled = false;
+        status.textContent = 'Не удалось отправить: нет связи. Попробуйте ещё раз.';
+      }
+    });
   }
 
   function versionsPanel(p) {
@@ -120,6 +194,7 @@
       activeTab = button.dataset.tab;
       render();
     }));
+    document.getElementById('report-btn')?.addEventListener('click', () => openReport(p));
     document.getElementById('ver-select')?.addEventListener('change', e => {
       selected = p.versions.find(v => v.version === e.target.value) || p.versions[0];
       render();

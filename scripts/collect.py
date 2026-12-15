@@ -528,6 +528,22 @@ def collect_product(repo, copies, wanted, key, sealed_files):
     }
 
 
+def slack_webhook():
+    """Адрес входящего вебхука Slack для формы «Сообщить о проблеме» (секрет SLACK_WEBHOOK_URL).
+    Адрес секретный: по нему любой может писать в канал. Поэтому он попадает только в
+    зашифрованный каталог (access: password), и его видят лишь те, кто знает пароль."""
+    url = os.environ.get("SLACK_WEBHOOK_URL", "").strip()
+    if not url:
+        return None
+    if not url.startswith("https://hooks.slack.com/"):
+        print("  SLACK_WEBHOOK_URL не похож на адрес вебхука Slack (https://hooks.slack.com/...): форма отключена")
+        return None
+    if not SEALED:
+        print("  SLACK_WEBHOOK_URL задан, но каталог не закрыт паролем: адрес Slack на страницу не выводится")
+        return None
+    return url
+
+
 def main():
     if os.environ.get("GITHUB_ACTIONS") and not os.environ.get("GH_TOKEN"):
         sys.exit("Сборщику не выдан доступ к репозиториям организации: не настроено приложение GitHub "
@@ -584,6 +600,9 @@ def main():
     if previous.get("updatedAt"):
         fresh = now - datetime.strptime(previous["updatedAt"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) < HEARTBEAT
     body = {"org": ORG, "access": ACCESS, "products": products}
+    report = slack_webhook()
+    if report:
+        body["slack"] = report
     if {k: v for k, v in previous.items() if k != "updatedAt"} == body and fresh:
         print("Изменений нет.")
         return
