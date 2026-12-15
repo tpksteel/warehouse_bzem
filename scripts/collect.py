@@ -544,6 +544,23 @@ def slack_webhook():
     return url
 
 
+def slack_upload():
+    """Токен бота Slack (секрет SLACK_BOT_TOKEN, право files:write) и канал (SLACK_CHANNEL_ID):
+    с ними форма «Сообщить о проблеме» прикладывает картинки. Как и вебхук, токен попадает
+    только в зашифрованный каталог."""
+    token = os.environ.get("SLACK_BOT_TOKEN", "").strip()
+    channel = os.environ.get("SLACK_CHANNEL_ID", "").strip()
+    if not token and not channel:
+        return None
+    if not token.startswith("xoxb-") or not channel:
+        print("  Для картинок нужны оба секрета: SLACK_BOT_TOKEN (xoxb-...) и SLACK_CHANNEL_ID. Картинки отключены")
+        return None
+    if not SEALED:
+        print("  SLACK_BOT_TOKEN задан, но каталог не закрыт паролем: токен на страницу не выводится")
+        return None
+    return {"token": token, "channel": channel}
+
+
 def main():
     if os.environ.get("GITHUB_ACTIONS") and not os.environ.get("GH_TOKEN"):
         sys.exit("Сборщику не выдан доступ к репозиториям организации: не настроено приложение GitHub "
@@ -603,6 +620,9 @@ def main():
     report = slack_webhook()
     if report:
         body["slack"] = report
+        upload = slack_upload()
+        if upload:
+            body["slackUpload"] = upload
     if {k: v for k, v in previous.items() if k != "updatedAt"} == body and fresh:
         print("Изменений нет.")
         return

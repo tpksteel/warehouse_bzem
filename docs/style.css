@@ -301,3 +301,17 @@ main.narrow { max-width: 1100px; }
   .info-table th { width: 130px; }
   .tab-btn { padding: 12px 14px; }
 }
+.report-drop {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px;
+  border: 1.5px dashed #c4cacc; border-radius: 4px; font-weight: 400; color: #666666;
+}
+.report-drop.over { border-color: #0a458f; background: #f2f6fb; }
+.report-thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.report-thumbs:empty { display: none; }
+.report-thumb { position: relative; width: 72px; height: 72px; border: 1px solid #d5dada; border-radius: 4px; overflow: hidden; }
+.report-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.report-thumb button {
+  position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border: none; border-radius: 50%;
+  background: rgba(0,0,0,0.6); color: white; font-size: 11px; line-height: 20px; padding: 0; cursor: pointer;
+}
+.report-thumb button:hover { background: #da3c14; }
