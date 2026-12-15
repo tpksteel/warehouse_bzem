@@ -1,0 +1,8 @@
+{
+  "access": "password",
+  "sealed": {
+    "kdf": "PBKDF2-HMAC-SHA256",
+    "iterations": 600000,
+    "salt": "OdSS+/1JrA++IXd768TFjA=="
+  }
+}
