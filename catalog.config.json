@@ -8,7 +8,8 @@
     "c3-to-box",
     "b28b29-splice",
     "b28b29-to-column",
-    "convert-radial-to-polybeam"
+    "convert-radial-to-polybeam",
+    "weld-beam-connection"
   ],
   "show_authors": false,
   "access": "password",
