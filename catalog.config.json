@@ -12,6 +12,8 @@
     "weld-beam-connection",
     "base-column-rk",
     "b14-to-p1"
+    "b24-to-ibeam"
+    "p1-to-beam"    
   ],
   "show_authors": false,
   "access": "password",
