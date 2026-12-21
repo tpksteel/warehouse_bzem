@@ -10,7 +10,8 @@
     "b28b29-to-column",
     "convert-radial-to-polybeam",
     "weld-beam-connection",
-    "base-column-rk"
+    "base-column-rk",
+    "b14-to-p1"
   ],
   "show_authors": false,
   "access": "password",
