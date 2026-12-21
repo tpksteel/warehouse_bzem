@@ -9,7 +9,8 @@
     "b28b29-splice",
     "b28b29-to-column",
     "convert-radial-to-polybeam",
-    "weld-beam-connection"
+    "weld-beam-connection",
+    "base-column-rk"
   ],
   "show_authors": false,
   "access": "password",
