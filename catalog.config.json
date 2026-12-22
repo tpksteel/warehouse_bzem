@@ -14,7 +14,16 @@
     "b14-to-p1",
     "b24-to-ibeam",
     "p1-to-beam",
-    "dim-on-sections"
+    "dim-on-sections",
+    "add-stiff-for-plate",
+    "cut-in-plates",
+    "site-w-beam",
+    "cover-plates",
+    "joint-c1",
+    "b24-to-box-web",
+    "b24-to-tube",
+    "b24-to-box-flange",
+    "b21-to-column"
   ],
   "show_authors": false,
   "access": "password",
