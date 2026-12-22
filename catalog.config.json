@@ -11,9 +11,10 @@
     "convert-radial-to-polybeam",
     "weld-beam-connection",
     "base-column-rk",
-    "b14-to-p1"
-    "b24-to-ibeam"
-    "p1-to-beam"    
+    "b14-to-p1",
+    "b24-to-ibeam",
+    "p1-to-beam",
+    "dim-on-sections"
   ],
   "show_authors": false,
   "access": "password",
