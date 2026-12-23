@@ -23,7 +23,8 @@
     "b24-to-box-web",
     "b24-to-tube",
     "b24-to-box-flange",
-    "b21-to-column"
+    "b21-to-column",
+    "new-contour-plate"
   ],
   "show_authors": false,
   "access": "password",
